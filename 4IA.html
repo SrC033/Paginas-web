@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>TOM - Asistente para Aprender y Enseñar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background: #000000;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        /* ========== ESTILO UNIFICADO DE SCROLLBARS ========== */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #001100;
+            border: 1px solid #00ff00;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #00ff00;
+            border: 1px solid #00ff00;
+            box-shadow: 0 0 5px #00ff00;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #00cc00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        ::-webkit-scrollbar-corner {
+            background: #001100;
+        }
+
+        /* Firefox */
+        * {
+            scrollbar-width: thin;
+            scrollbar-color: #00ff00 #001100;
+        }
+
+        /* ========== PRESENTACIÓN TOM ========== */
+        .presentation-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000000;
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: fadeOut 1s ease-in-out 10s forwards;
+            border: 3px solid #00ff00;
+            box-shadow: 0 0 50px #00ff00;
+            padding: 20px;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        .presentation-content {
+            text-align: center;
+            max-width: 700px;
+            width: 100%;
+            padding: 15px;
+            animation: glowPulse 2s infinite;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            margin-top: 10vh;
+        }
+
+        @keyframes glowPulse {
+            0% { text-shadow: 0 0 10px #00ff00; }
+            50% { text-shadow: 0 0 30px #00ff00, 0 0 50px #00ff00; }
+            100% { text-shadow: 0 0 10px #00ff00; }
+        }
+
+        .tom-logo {
+            font-size: clamp(30px, 12vw, 90px);
+            color: #00ff00;
+            margin-bottom: 3px;
+            animation: rotate 3s infinite;
+            display: inline-block;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(8deg) scale(1.05); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .tom-title {
+            font-size: clamp(10px, 6vw, 20px);
+            color: #00ff00;
+            text-transform: uppercase;
+            letter-spacing: clamp(2px, 0.8vw, 6px);
+            margin-bottom: 8px;
+            border-right: 3px solid #00ff00;
+            white-space: nowrap;
+            overflow: hidden;
+            animation: typing 2.5s steps(30), blink 0.5s step-end infinite alternate;
+            max-width: 100%;
+        }
+
+        @keyframes typing {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        .tom-subtitle {
+            font-size: clamp(13px, 3vw, 10px);
+            color: #00ff00;
+            margin-bottom: 12px;
+            opacity: 0;
+            animation: slideUp 0.8s ease-out 1.5s forwards;
+            padding: 0 10px;
+            line-height: 1.2;
+        }
+
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tom-description {
+            font-size: clamp(11px, 2.5vw, 8px);
+            color: #00ff00;
+            line-height: 1.3;
+            margin-bottom: 10px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 2.5s forwards;
+            padding: 0 15px;
+        }
+
+        .tom-description p {
+            margin: 4px 0;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 0px 0 12px;
+            opacity: 0;
+            animation: fadeIn 0.8s ease-out 3s forwards;
+            width: 100%;
+            max-width: 400px;
+            padding: 0 10px;
+        }
+
+        .feature-item {
+            border: 1px solid #00ff00;
+            padding: 5px 5px;
+            background: #001100;
+            transition: all 0.3s;
+            text-align: center;
+            height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .feature-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 15px #00ff00;
+        }
+
+        .feature-icon {
+            font-size: clamp(16px, 4vw, 22px);
+            color: #00ff00;
+            margin-bottom: 0px;
+        }
+
+        .feature-text {
+            font-size: clamp(9px, 2vw, 11px);
+            color: #00ff00;
+            text-transform: uppercase;
+            word-break: break-word;
+            line-height: 1.2;
+        }
+
+        .llama-credit {
+            font-size: clamp(8px, 1.8vw, 10px);
+            color: #00ff00;
+            opacity: 0.7;
+            margin: 0px 0 8px;
+            letter-spacing: 1px;
+            border-top: 1px solid #00ff00;
+            padding-top: 10px;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .llama-credit i {
+            margin: 0 4px;
+            font-size: 8px;
+            color: #00ff00;
+        }
+
+        .progress-bar {
+            width: 100%;
+            max-width: 350px;
+            height: 3px;
+            background: #001100;
+            margin: 0px auto 0;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .progress-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 0%;
+            background: #00ff00;
+            animation: progress 10s linear forwards;
+            box-shadow: 0 0 8px #00ff00;
+        }
+
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .loading-text {
+            margin-top: 6px;
+            color: #00ff00;
+            font-size: clamp(8px, 1.8vw, 10px);
+            opacity: 0.8;
+        }
+
+        .loading-text i {
+            color: #00ff00;
+        }
+
+        /* Main Container */
+        .main-container {
+            width: 100%;
+            max-width: 1800px;
+            height: 100vh;
+            max-height: 950px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .main-container {
+                flex-direction: row;
+            }
+        }
+
+        /* Paneles principales */
+        .panel {
+            flex: 1;
+            background: #0a0a0a;
+            border: 2px solid #00ff00;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 0 20px #00ff00;
+            position: relative;
+            min-height: 500px;
+        }
+
+        .panel-header {
+            padding: 12px 15px;
+            background: #001100;
+            border-bottom: 2px solid #00ff00;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-header h2 {
+            color: #00ff00;
+            font-size: clamp(14px, 3vw, 20px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-header h2 i {
+            color: #00ff00;
+        }
+
+        .status-badge {
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 4px 10px;
+            font-size: clamp(10px, 2vw, 12px);
+            text-transform: uppercase;
+        }
+
+        /* Panel Izquierdo - TOM Chat */
+        .left-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #000000;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #000000;
+        }
+
+        .message {
+            display: flex;
+            flex-direction: column;
+            max-width: 100%;
+        }
+
+        .user-message {
+            align-self: flex-end;
+        }
+
+        .ai-message {
+            align-self: flex-start;
+        }
+
+        .message-content {
+            padding: 12px 15px;
+            font-size: clamp(12px, 2.5vw, 14px);
+            line-height: 1.5;
+            word-wrap: break-word;
+            border: 1px solid #00ff00;
+            background: #000000;
+            color: #00ff00;
+        }
+
+        .user-message .message-content {
+            background: #001100;
+        }
+
+        .message-time {
+            font-size: 9px;
+            color: #00ff00;
+            margin-top: 3px;
+            margin-left: 8px;
+            opacity: 0.7;
+        }
+
+        /* Bloques de código */
+        .code-block {
+            border: 2px solid #00ff00;
+            margin: 12px 0;
+            background: #001100;
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+        }
+
+        .code-header {
+            background: #000000;
+            padding: 10px 12px;
+            border-bottom: 2px solid #00ff00;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .code-language {
+            background: #001100;
+            padding: 3px 8px;
+            border: 1px solid #00ff00;
+            border-radius: 4px;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #00ff00;
+        }
+
+        .code-content {
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(11px, 2.5vw, 13px);
+            white-space: pre-wrap;
+            color: #00ff00;
+            max-height: 250px;
+            overflow-y: auto;
+            background: #000000;
+            line-height: 1.4;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 15px;
+            background: #001100;
+            border-top: 2px solid #00ff00;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 8px;
+            border: 1px solid #00ff00;
+            background: #000000;
+            padding: 4px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .chat-input {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px 12px;
+            border: none;
+            background: transparent;
+            color: #00ff00;
+            font-size: clamp(12px, 2.5vw, 14px);
+            outline: none;
+        }
+
+        .chat-input::placeholder {
+            color: #00ff00;
+            opacity: 0.5;
+            font-size: clamp(10px, 2vw, 12px);
+        }
+
+        .send-button {
+            width: 45px;
+            height: 45px;
+            border: 1px solid #00ff00;
+            background: none;
+            color: #00ff00;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .send-button:hover {
+            background: #00ff00;
+            color: #000000;
+        }
+
+        .send-button i {
+            color: #00ff00;
+        }
+
+        .send-button:hover i {
+            color: #000000;
+        }
+
+        /* Panel Derecho - Analizador */
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #000000;
+            height: 100%;
+            overflow: hidden;
+            border-left: 2px solid #00ff00;
+        }
+
+        .analyzer-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            gap: 15px;
+            overflow: hidden;
+        }
+
+        /* Splitter para redimensionar secciones */
+        .splitter-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            gap: 8px;
+            min-height: 0;
+        }
+
+        .resizable-top {
+            flex: 0 0 auto;
+            min-height: 150px;
+            max-height: 70%;
+            overflow-y: auto;
+            border: 1px solid #00ff00;
+            background: #001100;
+            transition: height 0.1s ease;
+        }
+
+        .splitter-handle {
+            height: 10px;
+            background: #001100;
+            border: 1px solid #00ff00;
+            cursor: row-resize;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #00ff00;
+            font-size: 12px;
+            user-select: none;
+            transition: all 0.3s;
+        }
+
+        .splitter-handle:hover {
+            background: #00ff00;
+            color: #000000;
+            box-shadow: 0 0 10px #00ff00;
+        }
+
+        .splitter-handle i {
+            color: #00ff00;
+            margin: 0 4px;
+        }
+
+        .splitter-handle:hover i {
+            color: #000000;
+        }
+
+        .resizable-bottom {
+            flex: 1 1 auto;
+            min-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #00ff00;
+            background: #001100;
+            transition: height 0.1s ease;
+        }
+
+        .code-input-section {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+        }
+
+        .code-input-section h3 {
+            color: #00ff00;
+            font-size: clamp(12px, 2.5vw, 14px);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 3px;
+        }
+
+        .code-input-section h3 i {
+            color: #00ff00;
+        }
+
+        .code-textarea {
+            flex: 1;
+            min-height: 80px;
+            background: #000000;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(11px, 2.5vw, 13px);
+            resize: none;
+            outline: none;
+        }
+
+        .code-textarea:focus {
+            box-shadow: 0 0 8px #00ff00;
+        }
+
+        .language-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .language-selector select {
+            flex: 1;
+            min-width: 120px;
+            padding: 8px;
+            background: #000000;
+            color: #00ff00;
+            border: 1px solid #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(11px, 2.5vw, 13px);
+            cursor: pointer;
+        }
+
+        .language-selector select option {
+            background: #000000;
+            color: #00ff00;
+        }
+
+        .analyze-btn {
+            padding: 8px 15px;
+            border: 1px solid #00ff00;
+            background: #001100;
+            color: #00ff00;
+            cursor: pointer;
+            font-size: clamp(11px, 2.5vw, 13px);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .analyze-btn:hover {
+            background: #00ff00;
+            color: #000000;
+        }
+
+        .analyze-btn i {
+            color: #00ff00;
+        }
+
+        .analyze-btn:hover i {
+            color: #000000;
+        }
+
+        /* Botones superiores del panel derecho */
+        .right-panel-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 5px;
+        }
+
+        .dual-view-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 10px 15px;
+            border: 2px solid #00ff00;
+            background: #001100;
+            color: #00ff00;
+            cursor: pointer;
+            font-size: clamp(12px, 2.5vw, 14px);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .dual-view-btn:hover {
+            background: #00ff00;
+            color: #000000;
+            box-shadow: 0 0 20px #00ff00;
+        }
+
+        .dual-view-btn i {
+            color: #00ff00;
+        }
+
+        .dual-view-btn:hover i {
+            color: #000000;
+        }
+
+        .clear-right-btn {
+            flex: 1;
+            min-width: 100px;
+            padding: 10px 15px;
+            border: 2px solid #ff4444;
+            background: #330000;
+            color: #ff4444;
+            cursor: pointer;
+            font-size: clamp(12px, 2.5vw, 14px);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .clear-right-btn:hover {
+            background: #ff4444;
+            color: #000000;
+            box-shadow: 0 0 20px #ff4444;
+        }
+
+        .clear-right-btn i {
+            color: #ff4444;
+        }
+
+        .clear-right-btn:hover i {
+            color: #000000;
+        }
+
+        .language-warning {
+            border: 2px solid #ffaa00;
+            background: #332200;
+            padding: 10px;
+            margin-bottom: 10px;
+            color: #ffaa00;
+            font-size: clamp(11px, 2.5vw, 13px);
+        }
+
+        .language-warning i {
+            margin-right: 8px;
+            color: #ffaa00;
+        }
+
+        .analysis-section {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 12px;
+        }
+
+        .analysis-section h3 {
+            color: #00ff00;
+            font-size: clamp(12px, 2.5vw, 14px);
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .analysis-section h3 i {
+            color: #00ff00;
+        }
+
+        .analysis-content {
+            flex: 1;
+            overflow-y: auto;
+            background: #000000;
+            border: 1px solid #00ff00;
+            padding: 12px;
+            color: #00ff00;
+            font-size: clamp(11px, 2.5vw, 13px);
+            line-height: 1.6;
+        }
+
+        .line-analysis {
+            border-bottom: 1px solid #00ff00;
+            padding: 10px 0;
+        }
+
+        .line-number {
+            color: #00ff00;
+            font-weight: bold;
+            margin-right: 8px;
+            display: inline-block;
+            min-width: 35px;
+            border-right: 1px solid #00ff00;
+            padding-right: 8px;
+            font-size: clamp(10px, 2vw, 12px);
+        }
+
+        .line-code {
+            color: #00ff00;
+            margin: 4px 0;
+            padding: 4px 8px;
+            background: #001100;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(10px, 2vw, 12px);
+            border-left: 3px solid #00ff00;
+            word-break: break-word;
+        }
+
+        .line-explanation {
+            color: #00ff00;
+            margin-top: 4px;
+            padding-left: 40px;
+            opacity: 0.9;
+            font-size: clamp(10px, 2vw, 11px);
+            word-break: break-word;
+        }
+
+        /* Modal para vista dual */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.98);
+            border: 3px solid #00ff00;
+            z-index: 1000;
+            display: none;
+            padding: 10px;
+            overflow: auto;
+        }
+
+        .modal-overlay.active {
+            display: block;
+        }
+
+        .modal-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #001100;
+            border-bottom: 2px solid #00ff00;
+            margin-bottom: 15px;
+            gap: 10px;
+        }
+
+        .modal-header h2 {
+            color: #00ff00;
+            font-size: clamp(14px, 3vw, 20px);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-header h2 i {
+            color: #00ff00;
+        }
+
+        .modal-tools {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .tool-btn {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #00ff00;
+            background: #001100;
+            color: #00ff00;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .tool-btn:hover {
+            background: #00ff00;
+            color: #000000;
+            box-shadow: 0 0 15px #00ff00;
+        }
+
+        .tool-btn i {
+            color: #00ff00;
+        }
+
+        .tool-btn:hover i {
+            color: #000000;
+        }
+
+        .tool-btn.active {
+            background: #00ff00;
+            color: #000000;
+            box-shadow: 0 0 15px #00ff00;
+        }
+
+        .tool-btn.active i {
+            color: #000000;
+        }
+
+        .close-modal {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #ff4444;
+            background: #330000;
+            color: #ff4444;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .close-modal:hover {
+            background: #ff4444;
+            color: #000000;
+        }
+
+        .close-modal i {
+            color: #ff4444;
+        }
+
+        .close-modal:hover i {
+            color: #000000;
+        }
+
+        .dual-column-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: calc(100vh - 120px);
+            padding: 0 10px;
+        }
+
+        @media (min-width: 768px) {
+            .dual-column-container {
+                flex-direction: row;
+            }
+        }
+
+        .dual-column {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            border: 2px solid #00ff00;
+            background: #000000;
+            overflow: hidden;
+            min-height: 200px;
+        }
+
+        .column-header {
+            padding: 12px;
+            background: #001100;
+            border-bottom: 2px solid #00ff00;
+            color: #00ff00;
+            font-size: clamp(12px, 2.5vw, 14px);
+            text-transform: uppercase;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .column-header i {
+            color: #00ff00;
+        }
+
+        .canvas-container {
+            position: relative;
+            flex: 1;
+            overflow: hidden;
+            background: #000000;
+            min-height: 300px;
+        }
+
+        .code-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            padding: 15px;
+            overflow-y: auto;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            z-index: 1;
+            background: #000000;
+        }
+
+        .code-layer pre {
+            margin: 0;
+            white-space: pre-wrap;
+            word-break: break-word;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+        }
+
+        .drawing-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+            z-index: 2;
+            background: transparent;
+        }
+
+        /* Lupa (cristal de zoom) */
+        .zoom-lens {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 3px solid #00ff00;
+            border-radius: 50%;
+            background: transparent;
+            box-shadow: 0 0 20px #00ff00, inset 0 0 20px rgba(0, 255, 0, 0.3);
+            pointer-events: none;
+            z-index: 10;
+            display: none;
+            overflow: hidden;
+            backdrop-filter: blur(1px);
+            transform: translate(-50%, -50%);
+        }
+
+        .zoom-lens.active {
+            display: block;
+        }
+
+        .zoom-lens::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(0, 255, 0, 0.2), transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .zoom-lens::after {
+            content: '🔍';
+            position: absolute;
+            bottom: 5px;
+            right: 8px;
+            font-size: 20px;
+            opacity: 0.9;
+            filter: drop-shadow(0 0 5px #00ff00);
+            pointer-events: none;
+        }
+
+        .zoom-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 50%;
+        }
+
+        .zoom-content pre {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 300%;
+            height: 300%;
+            font-family: 'Courier New', monospace;
+            color: #00ff00;
+            font-size: 14px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            padding: 15px;
+            transform: scale(0.333);
+            transform-origin: top left;
+            pointer-events: none;
+        }
+
+        .explanation-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+            background: #000000;
+            color: #00ff00;
+            font-size: 14px;
+            line-height: 1.6;
+            position: relative;
+        }
+
+        .code-display {
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            color: #00ff00;
+            font-size: 14px;
+            line-height: 1.6;
+            word-break: break-word;
+        }
+
+        .explanation-item {
+            border-bottom: 1px solid #00ff00;
+            padding: 12px 0;
+        }
+
+        .explanation-line {
+            font-family: 'Courier New', monospace;
+            background: #001100;
+            padding: 8px 12px;
+            border-left: 3px solid #00ff00;
+            margin-bottom: 8px;
+            word-break: break-word;
+            font-size: 13px;
+            color: #00ff00;
+        }
+
+        .explanation-text {
+            padding-left: 15px;
+            color: #aaffaa;
+            word-break: break-word;
+            font-size: 13px;
+        }
+
+        .explanation-text i {
+            color: #00ff00;
+            margin-right: 6px;
+        }
+
+        .typing-indicator {
+            border: 1px solid #00ff00;
+            padding: 10px 15px;
+            display: inline-block;
+            background: #000000;
+            color: #00ff00;
+        }
+
+        .typing-indicator span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border: 1px solid #00ff00;
+            margin: 0 3px;
+            animation: typing 1.4s infinite;
+            background: transparent;
+        }
+
+        .typing-indicator i {
+            color: #00ff00;
+            margin-right: 8px;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { background: transparent; }
+            30% { background: #00ff00; }
+        }
+
+        .clear-history-btn {
+            padding: 6px 12px;
+            border: 1px solid #ff4444;
+            background: #330000;
+            color: #ff4444;
+            cursor: pointer;
+            font-size: clamp(10px, 2vw, 11px);
+            text-transform: uppercase;
+            transition: all 0.3s;
+        }
+
+        .clear-history-btn:hover {
+            background: #ff4444;
+            color: #000000;
+        }
+
+        .clear-history-btn i {
+            color: #ff4444;
+        }
+
+        .clear-history-btn:hover i {
+            color: #000000;
+        }
+
+        .file-info-bar {
+            margin-top: 8px;
+            padding: 6px;
+            border: 1px solid #00ff00;
+            background: #001100;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: clamp(9px, 2vw, 10px);
+        }
+
+        .file-info-bar span {
+            color: #00ff00;
+            word-break: break-word;
+        }
+
+        .file-info-bar i {
+            color: #00ff00;
+        }
+
+        .file-info-bar .clear-files {
+            margin-left: auto;
+            cursor: pointer;
+            padding: 2px 5px;
+            border: 1px solid #00ff00;
+            white-space: nowrap;
+        }
+
+        .file-info-bar .clear-files:hover {
+            background: #00ff00;
+            color: #000000;
+        }
+
+        .file-info-bar .clear-files i {
+            color: #00ff00;
+        }
+
+        .file-info-bar .clear-files:hover i {
+            color: #000000;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Presentación TOM -->
+    <div class="presentation-overlay" id="presentationOverlay">
+        <div class="presentation-content">
+            <div class="tom-logo">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="tom-title">TOM.IA</div>
+            <div class="tom-subtitle">Un asistente para aprender y enseñar</div>
+            <div class="tom-description">
+                <p>🤖 Inteligencia Artificial diseñada para la educación</p>
+                <p>💻 Analiza código línea por línea</p>
+                <p>📚 Explica conceptos de programación</p>
+                <p>🎓 Ayuda a estudiantes y profesores</p>
+            </div>
+            
+            <div class="features-grid">
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-code"></i></div>
+                    <div class="feature-text">Análisis de Código</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-chalkboard-teacher"></i></div>
+                    <div class="feature-text">Explicaciones Pedagógicas</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon"><i class="fas fa-columns"></i></div>
+                    <div class="feature-text">Vista Dual</div>
+                </div>
+            </div>
+            
+            <div class="llama-credit">
+                <i class="fas fa-microchip"></i>Sr Cy_Basado en Llama AI_Sr Cy <i class="fas fa-microchip"></i>
+            </div>
+            
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            
+            <div class="loading-text">
+                <i class="fas fa-terminal"></i> Cargando TOM... 10s
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Panel Izquierdo - TOM Chat -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-robot"></i> TOM SIMPLE PROGRAMING CODE</h2>
+                <div class="status-badge">⚡ CONECTADO</div>
+            </div>
+            
+            <div class="left-panel">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message ai-message">
+                        <div class="message-content">
+                            <p><strong>🤖 TOM - ASISTENTE DE PROGRAMACIÓN</strong></p>
+                            <hr style="border-color:#00ff00; margin:8px 0;">
+                            <p><strong>FUNCIONALIDADES:</strong></p>
+                            <ul style="margin-left:20px;">
+                                <li>💬 Chat interactivo con TOM.IA</li>
+                                <li>📝 Generación de código</li>
+                                <li>📋 Copiar y descargar código</li>
+                                <li>📤 Subir archivos para análisis</li>
+                            </ul>
+                            <hr style="border-color:#00ff00; margin:8px 0;">
+                            <p><em>Panel derecho: Analizador de código línea por línea con detección automática de lenguaje</em></p>
+                        </div>
+                        <div class="message-time" id="welcomeTime"></div>
+                    </div>
+                </div>
+
+                <!-- Barra de información de archivos -->
+                <div id="fileInfoBar" class="file-info-bar" style="display: none;">
+                    <span><i class="fas fa-file"></i> <span id="fileCount">0</span> archivo(s)</span>
+                    <span id="fileNames"></span>
+                    <span class="clear-files" onclick="clearAllFiles()"><i class="fas fa-times-circle"></i> LIMPIAR</span>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-wrapper">
+                        <input type="text" 
+                               id="userInput" 
+                               class="chat-input" 
+                               placeholder="> ESCRIBE AQUÍ..." 
+                               autocomplete="off">
+                        <input type="file" id="fileInput" style="display: none;" multiple accept=".txt,.py,.js,.html,.css,.java,.cpp,.c,.php,.rb,.go,.rs,.sql,.json,.xml,.md">
+                        <button class="send-button" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <button class="send-button" onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <button class="clear-history-btn" onclick="confirmClearHistory()" style="width: 100%; margin-top: 10px;">
+                        <i class="fas fa-trash-alt"></i> BORRAR HISTORIAL
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Panel Derecho - Analizador de Código -->
+        <div class="panel right-panel">
+            <div class="panel-header">
+                <h2><i class="fas fa-code"></i> TOM EASY CODE ANALYSIS</h2>
+                <div class="status-badge">📝 LÍNEA POR LÍNEA</div>
+            </div>
+
+            <div class="analyzer-container">
+                <!-- Botones superiores -->
+                <div class="right-panel-buttons">
+                    <button class="dual-view-btn" onclick="showDualView()">
+                        <i class="fas fa-columns"></i> MOSTRAR EN DOS COLUMNAS
+                    </button>
+                    <button class="clear-right-btn" onclick="clearRightPanel()">
+                        <i class="fas fa-eraser"></i> LIMPIAR
+                    </button>
+                </div>
+
+                <!-- Splitter container -->
+                <div class="splitter-container" id="splitterContainer">
+                    <!-- Sección superior redimensionable -->
+                    <div class="resizable-top" id="resizableTop">
+                        <div class="code-input-section">
+                            <h3><i class="fas fa-pencil-alt"></i> INGRESA TU CÓDIGO</h3>
+                            <textarea id="codeInput" class="code-textarea" placeholder="Pega aquí tu código para analizarlo línea por línea..."></textarea>
+                            
+                            <div class="language-selector">
+                                <select id="codeLanguage">
+                                    <option value="auto">🔍 DETECTAR AUTOMÁTICAMENTE</option>
+                                    <option value="python">Python</option>
+                                    <option value="javascript">JavaScript</option>
+                                    <option value="java">Java</option>
+                                    <option value="cpp">C++</option>
+                                    <option value="c">C</option>
+                                    <option value="csharp">C#</option>
+                                    <option value="php">PHP</option>
+                                    <option value="ruby">Ruby</option>
+                                    <option value="go">Go</option>
+                                    <option value="rust">Rust</option>
+                                    <option value="html">HTML</option>
+                                    <option value="css">CSS</option>
+                                    <option value="sql">SQL</option>
+                                </select>
+                                <button class="analyze-btn" onclick="analyzeCode()">
+                                    <i class="fas fa-search"></i> ANALIZAR
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Manejador del splitter -->
+                    <div class="splitter-handle" id="splitterHandle">
+                        <i class="fas fa-grip-lines"></i> REDIMENSIONAR <i class="fas fa-grip-lines"></i>
+                    </div>
+
+                    <!-- Sección inferior redimensionable -->
+                    <div class="resizable-bottom" id="resizableBottom">
+                        <div class="analysis-section">
+                            <h3><i class="fas fa-align-left"></i> ANÁLISIS</h3>
+                            <div class="analysis-content" id="analysisContent">
+                                <div style="text-align: center; opacity: 0.7; padding: 15px;">
+                                    <i class="fas fa-arrow-up" style="font-size: 24px; margin-bottom: 8px; color: #00ff00;"></i>
+                                    <p>Ingresa código y presiona ANALIZAR</p>
+                                    <p style="font-size: 11px; margin-top: 8px;">🔍 El sistema detectará automáticamente el lenguaje si seleccionas "DETECTAR AUTOMÁTICAMENTE"</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para vista en dos columnas -->
+    <div class="modal-overlay" id="dualViewModal">
+        <div class="modal-header">
+            <h2><i class="fas fa-columns"></i> VISTA DUAL: CÓDIGO VS EXPLICACIÓN</h2>
+            <div class="modal-tools">
+                <button class="tool-btn" id="zoomTool" onclick="toggleZoom()" title="Lupa - Cristal de zoom"><i class="fas fa-search"></i></button>
+                <button class="tool-btn" id="pencilTool" onclick="togglePencil()" title="Lápiz - Dibujar en verde"><i class="fas fa-pencil-alt"></i></button>
+                <button class="tool-btn" id="highlighterTool" onclick="toggleHighlighter()" title="Resaltador - Amarillo"><i class="fas fa-highlighter"></i></button>
+                <button class="tool-btn" id="eraserTool" onclick="toggleEraser()" title="Borrador"><i class="fas fa-eraser"></i></button>
+                <button class="tool-btn" onclick="clearDrawings()" title="Limpiar todo"><i class="fas fa-trash-alt"></i></button>
+                <button class="close-modal" onclick="closeDualView()" title="Cerrar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="dual-column-container">
+            <!-- Columna izquierda: Código original con canvas para dibujo -->
+            <div class="dual-column">
+                <div class="column-header">
+                    <i class="fas fa-code"></i> CÓDIGO ORIGINAL
+                </div>
+                <div class="canvas-container" id="codeCanvasContainer">
+                    <div class="code-layer" id="codeLayer">
+                        <pre class="code-display" id="codeDisplay"></pre>
+                    </div>
+                    <canvas class="drawing-canvas" id="drawingCanvas"></canvas>
+                    <div class="zoom-lens" id="zoomLens">
+                        <div class="zoom-content" id="zoomContent">
+                            <pre id="zoomPreview"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Columna derecha: Explicación línea por línea -->
+            <div class="dual-column">
+                <div class="column-header">
+                    <i class="fas fa-align-left"></i> EXPLICACIÓN LÍNEA POR LÍNEA
+                </div>
+                <div class="explanation-content" id="dualExplanationColumn">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURACIÓN ====================
+        const GROQ_API_KEY = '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';
+        const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
+        
+        // ==================== VARIABLES ====================
+        let uploadedFiles = [];
+        let chatHistory = [
+            {
+                type: 'ai',
+                content: '<p><strong>🤖 TOM - ASISTENTE DE PROGRAMACIÓN</strong></p><hr style="border-color:#00ff00;"><p><strong>FUNCIONALIDADES:</strong></p><ul style="margin-left:20px;"><li>💬 Chat interactivo con IA</li><li>📝 Generación de código</li><li>📋 Copiar y descargar código</li><li>📤 Subir archivos para análisis</li></ul><hr style="border-color:#00ff00;"><p><em>Panel derecho: Analizador de código línea por línea con detección automática de lenguaje</em></p>',
+                time: getTime()
+            }
+        ];
+        
+        let lastAnalyzedCode = '';
+        let lastAnalyzedLanguage = 'python';
+        let lastAnalysisResult = '';
+
+        // Variables para el canvas de dibujo
+        let canvas, ctx;
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let currentTool = null; // 'pencil', 'highlighter', 'eraser', 'zoom'
+        
+        // Elementos DOM
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfoBar = document.getElementById('fileInfoBar');
+        const fileCount = document.getElementById('fileCount');
+        const fileNames = document.getElementById('fileNames');
+        const codeInput = document.getElementById('codeInput');
+        const analysisContent = document.getElementById('analysisContent');
+        const codeLanguage = document.getElementById('codeLanguage');
+        const dualViewModal = document.getElementById('dualViewModal');
+        const dualExplanationColumn = document.getElementById('dualExplanationColumn');
+        const presentationOverlay = document.getElementById('presentationOverlay');
+        const splitterHandle = document.getElementById('splitterHandle');
+        const resizableTop = document.getElementById('resizableTop');
+        const resizableBottom = document.getElementById('resizableBottom');
+        const codeDisplay = document.getElementById('codeDisplay');
+        const drawingCanvas = document.getElementById('drawingCanvas');
+        const zoomLens = document.getElementById('zoomLens');
+        const zoomContent = document.getElementById('zoomContent');
+        const codeLayer = document.getElementById('codeLayer');
+        const splitterContainer = document.getElementById('splitterContainer');
+
+        // ==================== INICIALIZACIÓN ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('welcomeTime').textContent = getTime();
+            loadChatHistory();
+            
+            fileInput.addEventListener('change', handleFileSelect);
+            
+            // Ocultar presentación después de 10 segundos
+            setTimeout(() => {
+                presentationOverlay.style.display = 'none';
+            }, 10000);
+
+            // Inicializar splitter
+            initSplitter();
+        });
+
+        function initSplitter() {
+            let isDragging = false;
+            let startY, startTopHeight;
+
+            splitterHandle.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                startY = e.clientY;
+                startTopHeight = resizableTop.offsetHeight;
+                
+                document.body.style.cursor = 'row-resize';
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+
+            function onMouseMove(e) {
+                if (!isDragging) return;
+                
+                const deltaY = e.clientY - startY;
+                const containerHeight = splitterContainer.offsetHeight;
+                const newTopHeight = startTopHeight + deltaY;
+                
+                // Limitar alturas mínimas y máximas
+                const minHeight = 150;
+                const maxTopHeight = containerHeight - minHeight - splitterHandle.offsetHeight;
+                
+                if (newTopHeight >= minHeight && newTopHeight <= maxTopHeight) {
+                    resizableTop.style.height = newTopHeight + 'px';
+                    resizableBottom.style.height = (containerHeight - newTopHeight - splitterHandle.offsetHeight) + 'px';
+                }
+            }
+
+            function onMouseUp() {
+                isDragging = false;
+                document.body.style.cursor = 'default';
+                document.removeEventListener('mousemove', onMouseMove);
+                document.removeEventListener('mouseup', onMouseUp);
+            }
+        }
+
+        function initCanvas() {
+            canvas = drawingCanvas;
+            if (!canvas) return;
+            
+            ctx = canvas.getContext('2d');
+            
+            // Configurar el tamaño del canvas
+            resizeCanvas();
+            
+            // Establecer estilos de dibujo iniciales
+            updateDrawingStyle();
+            
+            // Event listeners para dibujar
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+            
+            // Event listener para la lupa
+            canvas.addEventListener('mousemove', updateZoomLens);
+            
+            // Touch events para móviles
+            canvas.addEventListener('touchstart', handleTouch);
+            canvas.addEventListener('touchmove', handleTouch);
+            canvas.addEventListener('touchend', stopDrawing);
+            
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        function updateDrawingStyle() {
+            if (!ctx) return;
+            
+            if (currentTool === 'pencil') {
+                ctx.strokeStyle = '#00ff00'; // Verde neón
+                ctx.lineWidth = 3;
+                ctx.globalCompositeOperation = 'source-over';
+            } else if (currentTool === 'highlighter') {
+                ctx.strokeStyle = 'rgba(255, 255, 0, 0.3)'; // Amarillo transparente más suave
+                ctx.lineWidth = 25;
+                ctx.globalCompositeOperation = 'source-over';
+            } else if (currentTool === 'eraser') {
+                ctx.strokeStyle = '#000000'; // Negro (borra)
+                ctx.lineWidth = 30;
+                ctx.globalCompositeOperation = 'source-over';
+            }
+            
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            const container = canvas.parentElement;
+            if (!container) return;
+            
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            
+            // Restaurar el contexto después del redimensionamiento
+            updateDrawingStyle();
+        }
+
+        function handleTouch(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            if (!touch) return;
+            
+            const mouseEvent = new MouseEvent(e.type === 'touchstart' ? 'mousedown' : 'mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+
+        function startDrawing(e) {
+            if (!currentTool || currentTool === 'zoom') return;
+            
+            isDrawing = true;
+            const rect = canvas.getBoundingClientRect();
+            lastX = e.clientX - rect.left;
+            lastY = e.clientY - rect.top;
+            
+            ctx.beginPath();
+            ctx.moveTo(lastX, lastY);
+        }
+
+        function draw(e) {
+            if (!isDrawing || !currentTool || currentTool === 'zoom') return;
+            
+            e.preventDefault();
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Validar que las coordenadas estén dentro del canvas
+            if (x < 0 || x > canvas.width || y < 0 || y > canvas.height) return;
+            
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            
+            lastX = x;
+            lastY = y;
+        }
+
+        function stopDrawing() {
+            isDrawing = false;
+            if (ctx) ctx.closePath();
+        }
+
+        // Función para la lupa (cristal de zoom)
+        function updateZoomLens(e) {
+            if (currentTool !== 'zoom') {
+                zoomLens.classList.remove('active');
+                return;
+            }
+            
+            zoomLens.classList.add('active');
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            // Validar que esté dentro del canvas
+            if (x < 0 || x > rect.width || y < 0 || y > rect.height) {
+                zoomLens.classList.remove('active');
+                return;
+            }
+            
+            // Posicionar la lupa (centrada en el cursor)
+            zoomLens.style.left = x + 'px';
+            zoomLens.style.top = y + 'px';
+            
+            // Actualizar contenido del zoom
+            const zoomPreview = document.getElementById('zoomPreview');
+            if (zoomPreview && codeDisplay) {
+                zoomPreview.innerHTML = codeDisplay.innerHTML;
+                
+                // Aplicar transformación para ampliar
+                const scale = 3;
+                const offsetX = (x / rect.width) * 100;
+                const offsetY = (y / rect.height) * 100;
+                
+                zoomPreview.style.transform = `scale(${scale})`;
+                zoomPreview.style.transformOrigin = `${offsetX}% ${offsetY}%`;
+            }
+        }
+
+        // Funciones de herramientas
+        function toggleZoom() {
+            if (currentTool === 'zoom') {
+                currentTool = null;
+                document.getElementById('zoomTool').classList.remove('active');
+                zoomLens.classList.remove('active');
+            } else {
+                currentTool = 'zoom';
+                updateToolUI('zoom');
+            }
+            updateDrawingStyle();
+        }
+
+        function togglePencil() {
+            if (currentTool === 'pencil') {
+                currentTool = null;
+            } else {
+                currentTool = 'pencil';
+            }
+            updateToolUI('pencil');
+            updateDrawingStyle();
+            
+            // Desactivar lupa si estaba activa
+            if (currentTool !== 'zoom') {
+                zoomLens.classList.remove('active');
+            }
+        }
+
+        function toggleHighlighter() {
+            if (currentTool === 'highlighter') {
+                currentTool = null;
+            } else {
+                currentTool = 'highlighter';
+            }
+            updateToolUI('highlighter');
+            updateDrawingStyle();
+            
+            // Desactivar lupa si estaba activa
+            if (currentTool !== 'zoom') {
+                zoomLens.classList.remove('active');
+            }
+        }
+
+        function toggleEraser() {
+            if (currentTool === 'eraser') {
+                currentTool = null;
+            } else {
+                currentTool = 'eraser';
+            }
+            updateToolUI('eraser');
+            updateDrawingStyle();
+            
+            // Desactivar lupa si estaba activa
+            if (currentTool !== 'zoom') {
+                zoomLens.classList.remove('active');
+            }
+        }
+
+        function updateToolUI(activeTool) {
+            // Remover clase active de todos los botones
+            document.getElementById('zoomTool').classList.remove('active');
+            document.getElementById('pencilTool').classList.remove('active');
+            document.getElementById('highlighterTool').classList.remove('active');
+            document.getElementById('eraserTool').classList.remove('active');
+            
+            // Agregar clase active al botón seleccionado
+            if (activeTool === 'zoom') {
+                document.getElementById('zoomTool').classList.add('active');
+            } else if (activeTool === 'pencil') {
+                document.getElementById('pencilTool').classList.add('active');
+            } else if (activeTool === 'highlighter') {
+                document.getElementById('highlighterTool').classList.add('active');
+            } else if (activeTool === 'eraser') {
+                document.getElementById('eraserTool').classList.add('active');
+            }
+            
+            // Si no hay herramienta activa, asegurarse de que la lupa se oculte
+            if (!currentTool || currentTool !== 'zoom') {
+                zoomLens.classList.remove('active');
+            }
+        }
+
+        function clearDrawings() {
+            if (confirm('¿Limpiar todos los dibujos y anotaciones?')) {
+                if (ctx) {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+                currentTool = null;
+                updateToolUI(null);
+                mostrarNotificacion('🧹 Dibujos eliminados');
+            }
+        }
+
+        function loadChatHistory() {
+            chatMessages.innerHTML = '';
+            chatHistory.forEach(msg => {
+                addMessageToUI(msg.type, msg.content, false);
+            });
+        }
+
+        // ==================== FUNCIONES DE ARCHIVOS ====================
+        function handleFileSelect(event) {
+            const files = Array.from(event.target.files);
+            
+            files.forEach(file => {
+                uploadedFiles.push(file);
+            });
+            
+            updateFileInfo();
+            
+            files.forEach(file => {
+                readFileContent(file);
+            });
+            
+            fileInput.value = '';
+        }
+
+        function readFileContent(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const previewHTML = `
+                    <div class="file-preview" style="border:1px solid #00ff00; margin:8px 0; padding:8px;">
+                        <div><i class="fas fa-file" style="color:#00ff00;"></i> ${file.name} (${(file.size / 1024).toFixed(2)} KB)</div>
+                        <pre style="color:#00ff00; font-size:11px; max-height:120px; overflow:auto; margin:8px 0;">${escapeHtml(content.substring(0, 200))}${content.length > 200 ? '...' : ''}</pre>
+                        <button class="analyze-btn" onclick="analyzeFile('${file.name}')" style="font-size:10px; padding:4px 8px;">
+                            <i class="fas fa-search" style="color:#00ff00;"></i> ANALIZAR CON TOM
+                        </button>
+                    </div>
+                `;
+                
+                addMessageToUI('ai', previewHTML);
+            };
+            
+            reader.readAsText(file);
+        }
+
+        function analyzeFile(fileName) {
+            const file = uploadedFiles.find(f => f.name === fileName);
+            if (!file) return;
+            
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const content = e.target.result;
+                userInput.value = `Analiza este archivo ${file.name}:\n\n${content.substring(0, 400)}...`;
+                sendMessage();
+            };
+            
+            reader.readAsText(file);
+        }
+
+        function clearAllFiles() {
+            uploadedFiles = [];
+            updateFileInfo();
+            addMessageToUI('ai', '> Todos los archivos han sido eliminados');
+        }
+
+        function updateFileInfo() {
+            if (uploadedFiles.length > 0) {
+                fileInfoBar.style.display = 'flex';
+                fileCount.textContent = uploadedFiles.length;
+                fileNames.textContent = uploadedFiles.map(f => f.name).join(', ').substring(0, 40) + '...';
+            } else {
+                fileInfoBar.style.display = 'none';
+            }
+        }
+
+        // ==================== FUNCIÓN PRINCIPAL TOM CHAT ====================
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text && uploadedFiles.length === 0) return;
+            
+            let messageText = text;
+            
+            if (!messageText && uploadedFiles.length > 0) {
+                messageText = `Analiza estos ${uploadedFiles.length} archivo(s)`;
+            }
+            
+            addMessageToUI('user', '> ' + messageText);
+            userInput.value = '';
+            
+            chatHistory.push({
+                type: 'user',
+                content: '> ' + messageText,
+                time: getTime()
+            });
+            
+            showTyping();
+            
+            try {
+                let fullPrompt = messageText;
+                
+                if (uploadedFiles.length > 0) {
+                    fullPrompt += `\n\nArchivos subidos:\n`;
+                    
+                    for (const file of uploadedFiles) {
+                        if (file.type.startsWith('text/') || file.name.match(/\.(txt|py|js|html|css|java|cpp|c|php|rb|go|rs|sql|json|xml|md)$/)) {
+                            const content = await readFileAsText(file);
+                            fullPrompt += `\n--- ${file.name} ---\n${content.substring(0, 800)}${content.length > 800 ? '...' : ''}\n`;
+                        }
+                    }
+                }
+                
+                const response = await callGroqAPI(fullPrompt);
+                hideTyping();
+                
+                let finalResponse;
+                if (response.includes('```')) {
+                    finalResponse = processCodeBlocks(response);
+                } else {
+                    finalResponse = `<div class="chat-response">${response.replace(/\n/g, '<br>')}</div>`;
+                }
+                
+                addMessageToUI('ai', finalResponse);
+                
+                chatHistory.push({
+                    type: 'ai',
+                    content: finalResponse,
+                    time: getTime()
+                });
+                
+            } catch (error) {
+                hideTyping();
+                addMessageToUI('ai', '> ERROR: ' + error.message);
+                console.error(error);
+            }
+        }
+
+        function readFileAsText(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => resolve(e.target.result);
+                reader.onerror = e => reject(e);
+                reader.readAsText(file);
+            });
+        }
+
+        async function callGroqAPI(prompt) {
+            const response = await fetch(GROQ_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + GROQ_API_KEY
+                },
+                body: JSON.stringify({
+                    model: 'llama-3.3-70b-versatile',
+                    messages: [
+                        {
+                            role: 'system',
+                            content: 'Eres TOM, un asistente experto en programación. Ayudas con código, explicaciones y resolución de problemas.'
+                        },
+                        {
+                            role: 'user',
+                            content: prompt
+                        }
+                    ],
+                    temperature: 0.7,
+                    max_tokens: 4096
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error ${response.status}`);
+            }
+
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        // ==================== DETECTOR DE LENGUAJE ====================
+        function detectLanguage(code) {
+            const patterns = {
+                python: [
+                    { pattern: /^def\s+\w+\s*\(.*\)\s*:/m, weight: 3 },
+                    { pattern: /^import\s+\w+/m, weight: 2 },
+                    { pattern: /^from\s+\w+\s+import/m, weight: 2 },
+                    { pattern: /^class\s+\w+\s*:/m, weight: 2 },
+                    { pattern: /print\s*\(.*\)/, weight: 1 },
+                    { pattern: /if\s+.*\s*==\s*.*:/, weight: 1 },
+                    { pattern: /for\s+\w+\s+in\s+range\s*\(/, weight: 2 },
+                    { pattern: /:\s*$/m, weight: 1 },
+                    { pattern: /#.*$/, weight: 1 },
+                    { pattern: /\[\s*\]|\{\s*\}/, weight: 0.5 }
+                ],
+                javascript: [
+                    { pattern: /function\s+\w+\s*\(.*\)\s*{/, weight: 3 },
+                    { pattern: /const\s+\w+\s*=/, weight: 2 },
+                    { pattern: /let\s+\w+\s*=/, weight: 2 },
+                    { pattern: /var\s+\w+\s*=/, weight: 2 },
+                    { pattern: /=>/, weight: 2 },
+                    { pattern: /console\.log/, weight: 2 },
+                    { pattern: /document\./, weight: 3 },
+                    { pattern: /window\./, weight: 2 },
+                    { pattern: /if\s*\(.*\)\s*{/, weight: 1 },
+                    { pattern: /for\s*\(.*\)\s*{/, weight: 1 },
+                    { pattern: /while\s*\(.*\)\s*{/, weight: 1 },
+                    { pattern: /\/\/.*$/, weight: 1 },
+                    { pattern: /;$/, weight: 0.5 }
+                ],
+                java: [
+                    { pattern: /public\s+class/, weight: 3 },
+                    { pattern: /public\s+static\s+void\s+main/, weight: 3 },
+                    { pattern: /System\.out\./, weight: 2 },
+                    { pattern: /import\s+java\./, weight: 2 },
+                    { pattern: /@Override/, weight: 2 },
+                    { pattern: /private\s+\w+/, weight: 1 },
+                    { pattern: /protected\s+\w+/, weight: 1 },
+                    { pattern: /new\s+\w+\(.*\)/, weight: 1 },
+                    { pattern: /;\s*$/, weight: 0.5 }
+                ],
+                cpp: [
+                    { pattern: /#include\s*<[^>]+>/, weight: 3 },
+                    { pattern: /std::/, weight: 2 },
+                    { pattern: /cout\s*<</, weight: 2 },
+                    { pattern: /cin\s*>>/, weight: 2 },
+                    { pattern: /namespace\s+\w+/, weight: 2 },
+                    { pattern: /class\s+\w+\s*{/, weight: 1 },
+                    { pattern: /public:\s*/, weight: 1 },
+                    { pattern: /private:\s*/, weight: 1 },
+                    { pattern: /->/, weight: 1 }
+                ],
+                html: [
+                    { pattern: /<!DOCTYPE\s+html>/i, weight: 3 },
+                    { pattern: /<html>|<head>|<body>/, weight: 3 },
+                    { pattern: /<div>|<span>|<p>/, weight: 1 },
+                    { pattern: /<script>/, weight: 2 },
+                    { pattern: /<style>/, weight: 2 },
+                    { pattern: /<a\s+href=/, weight: 1 },
+                    { pattern: /<img\s+src=/, weight: 1 },
+                    { pattern: /class=["']/, weight: 0.5 }
+                ],
+                sql: [
+                    { pattern: /SELECT\s+.*\s+FROM/i, weight: 3 },
+                    { pattern: /INSERT\s+INTO/i, weight: 3 },
+                    { pattern: /UPDATE\s+\w+\s+SET/i, weight: 3 },
+                    { pattern: /DELETE\s+FROM/i, weight: 3 },
+                    { pattern: /CREATE\s+TABLE/i, weight: 2 },
+                    { pattern: /ALTER\s+TABLE/i, weight: 2 },
+                    { pattern: /WHERE\s+.*=/i, weight: 1 },
+                    { pattern: /JOIN\s+\w+\s+ON/i, weight: 2 }
+                ],
+                php: [
+                    { pattern: /<\?php/, weight: 3 },
+                    { pattern: /\$[a-zA-Z_]+\s*=/, weight: 2 },
+                    { pattern: /echo\s+/, weight: 2 },
+                    { pattern: /function\s+\w+\s*\(/, weight: 1 },
+                    { pattern: /array\(/, weight: 1 },
+                    { pattern: /foreach\s*\(/, weight: 1 }
+                ]
+            };
+
+            let scores = {};
+            for (let lang in patterns) {
+                scores[lang] = 0;
+                patterns[lang].forEach(p => {
+                    const matches = code.match(new RegExp(p.pattern, 'g'));
+                    if (matches) {
+                        scores[lang] += matches.length * p.weight;
+                    }
+                });
+            }
+
+            // Normalizar por longitud del código
+            const codeLength = code.length;
+            for (let lang in scores) {
+                scores[lang] = scores[lang] / (codeLength / 100);
+            }
+
+            // Encontrar el lenguaje con mayor puntuación
+            let detectedLang = 'python';
+            let maxScore = 0;
+            
+            for (let lang in scores) {
+                if (scores[lang] > maxScore) {
+                    maxScore = scores[lang];
+                    detectedLang = lang;
+                }
+            }
+
+            if (maxScore < 0.5) {
+                return 'auto';
+            }
+
+            return detectedLang;
+        }
+
+        // ==================== ANALIZADOR DE CÓDIGO ====================
+        async function analyzeCode() {
+            const code = codeInput.value.trim();
+            if (!code) {
+                alert('Por favor ingresa código para analizar');
+                return;
+            }
+
+            let language = codeLanguage.value;
+            let detectedLang = null;
+            let warning = '';
+
+            if (language === 'auto') {
+                detectedLang = detectLanguage(code);
+                if (detectedLang !== 'auto') {
+                    language = detectedLang;
+                    warning = `
+                        <div class="language-warning">
+                            <i class="fas fa-info-circle" style="color:#ffaa00;"></i> 
+                            <strong>LENGUAJE DETECTADO: ${detectedLang.toUpperCase()}</strong> - El análisis se realizará en este lenguaje
+                        </div>
+                    `;
+                } else {
+                    language = 'python';
+                    warning = `
+                        <div class="language-warning">
+                            <i class="fas fa-exclamation-triangle" style="color:#ffaa00;"></i> 
+                            <strong>NO SE PUDO DETECTAR EL LENGUAJE</strong> - Se usará Python por defecto
+                        </div>
+                    `;
+                }
+            } else {
+                detectedLang = detectLanguage(code);
+                if (detectedLang !== 'auto' && detectedLang !== language && detectedLang !== 'auto') {
+                    warning = `
+                        <div class="language-warning">
+                            <i class="fas fa-exclamation-triangle" style="color:#ffaa00;"></i> 
+                            <strong>POSIBLE ERROR DE LENGUAJE</strong> - El código parece ser <strong>${detectedLang.toUpperCase()}</strong> pero seleccionaste ${language.toUpperCase()}.<br>
+                            <span style="font-size: 11px;">El análisis se realizará en ${language.toUpperCase()} como solicitaste, pero considera cambiar la selección.</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            lastAnalyzedCode = code;
+            lastAnalyzedLanguage = language;
+            
+            analysisContent.innerHTML = `
+                ${warning}
+                <div class="typing-indicator">
+                    <i class="fas fa-spinner fa-pulse"></i> ANALIZANDO CÓDIGO...
+                </div>
+            `;
+
+            try {
+                let prompt = '';
+                
+                if (language === detectedLang && detectedLang) {
+                    prompt = `Actúa como un profesor de programación. Analiza el siguiente código ${language} línea por línea. Para cada línea, proporciona:
+
+1. El número de línea
+2. El código exacto de esa línea
+3. Una explicación detallada y pedagógica de qué hace esa línea específica
+
+Formato requerido: Debes responder EXACTAMENTE con este formato para CADA línea:
+
+LÍNEA [número]: [código exacto]
+EXPLICACIÓN: [explicación detallada de la línea]
+
+IMPORTANTE: Analiza CADA línea individualmente, incluyendo líneas en blanco si las hay.
+
+Código a analizar:
+\`\`\`${language}
+${code}
+\`\`\``;
+                } else {
+                    prompt = `Actúa como un profesor de programación. Te voy a dar un código y un lenguaje seleccionado. 
+
+PRIMERO: Explica brevemente por qué el código pertenece a ${detectedLang || 'otro lenguaje'} y no a ${language} (si aplica).
+
+LUEGO: Analiza el código como si fuera ${language} (el lenguaje seleccionado por el usuario), línea por línea. Para cada línea, proporciona:
+
+1. El número de línea
+2. El código exacto de esa línea
+3. Una explicación detallada y pedagógica de qué hace esa línea específica
+
+Formato requerido: 
+[BREVE EXPLICACIÓN DEL LENGUAJE CORRECTO]
+
+ANÁLISIS EN ${language.toUpperCase()}:
+
+LÍNEA [número]: [código exacto]
+EXPLICACIÓN: [explicación detallada de la línea]
+
+IMPORTANTE: Primero explica el error de lenguaje, luego analiza el código como si fuera ${language}.
+
+Código a analizar:
+\`\`\`${language}
+${code}
+\`\`\``;
+                }
+
+                const response = await callGroqAPI(prompt);
+                lastAnalysisResult = response;
+                
+                const lines = response.split('\n');
+                let html = warning;
+                
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    
+                    if (line.startsWith('LÍNEA ') || line.startsWith('LINE ')) {
+                        const match = line.match(/LÍNEA\s+(\d+):?\s*(.*)/i) || line.match(/LINE\s+(\d+):?\s*(.*)/i);
+                        if (match) {
+                            const lineNum = match[1];
+                            const codeText = match[2];
+                            
+                            html += `<div class="line-analysis">`;
+                            html += `<div><span class="line-number">${lineNum}</span> <span class="line-code">${escapeHtml(codeText)}</span></div>`;
+                            
+                            if (i + 1 < lines.length && lines[i + 1].startsWith('EXPLICACIÓN:')) {
+                                const explanation = lines[i + 1].replace('EXPLICACIÓN:', '').trim();
+                                html += `<div class="line-explanation"><i class="fas fa-comment" style="color:#00ff00;"></i> ${escapeHtml(explanation)}</div>`;
+                                i++;
+                            }
+                            
+                            html += `</div>`;
+                        } else {
+                            html += `<div class="line-analysis">${escapeHtml(line)}</div>`;
+                        }
+                    } else if (line.trim()) {
+                        html += `<div class="line-analysis" style="color: #ffff00;">${escapeHtml(line)}</div>`;
+                    }
+                }
+                
+                if (!html || html === warning) {
+                    html = warning + `<div class="line-analysis">${escapeHtml(response)}</div>`;
+                }
+                
+                analysisContent.innerHTML = html;
+                
+            } catch (error) {
+                analysisContent.innerHTML = `<div style="color:#ff4444;">ERROR: ${error.message}</div>`;
+            }
+        }
+
+        // ==================== VISTA EN DOS COLUMNAS ====================
+        function showDualView() {
+            if (!lastAnalyzedCode) {
+                alert('Primero debes analizar un código');
+                return;
+            }
+
+            // Mostrar el código
+            const codeLines = lastAnalyzedCode.split('\n');
+            let codeHtml = '';
+            codeLines.forEach((line, index) => {
+                const lineNum = (index + 1).toString().padStart(3, ' ');
+                codeHtml += `<div style="font-family: 'Courier New'; margin-bottom: 4px; word-break: break-word;">
+                    <span style="color: #00ff00; opacity: 0.7; display: inline-block; width: 35px;">${lineNum}</span>
+                    <span style="color: #00ff00;">${escapeHtml(line) || ' '}</span>
+                </div>`;
+            });
+            
+            codeDisplay.innerHTML = codeHtml;
+
+            // Mostrar la explicación
+            const explanationLines = lastAnalysisResult.split('\n');
+            let explanationHtml = '';
+            let currentLine = '';
+            let currentExplanation = '';
+            
+            for (let i = 0; i < explanationLines.length; i++) {
+                const line = explanationLines[i];
+                
+                if (line.startsWith('LÍNEA ') || line.startsWith('LINE ')) {
+                    if (currentLine && currentExplanation) {
+                        explanationHtml += `
+                            <div class="explanation-item">
+                                <div class="explanation-line">${escapeHtml(currentLine)}</div>
+                                <div class="explanation-text"><i class="fas fa-comment"></i> ${escapeHtml(currentExplanation)}</div>
+                            </div>
+                        `;
+                    }
+                    
+                    currentLine = line;
+                    currentExplanation = '';
+                } else if (line.startsWith('EXPLICACIÓN:')) {
+                    currentExplanation = line.replace('EXPLICACIÓN:', '').trim();
+                } else if (line.trim() && !line.startsWith('LÍNEA') && !line.startsWith('LINE')) {
+                    if (currentExplanation) {
+                        currentExplanation += ' ' + line.trim();
+                    } else {
+                        explanationHtml += `<div class="explanation-item">${escapeHtml(line)}</div>`;
+                    }
+                }
+            }
+            
+            if (currentLine && currentExplanation) {
+                explanationHtml += `
+                    <div class="explanation-item">
+                        <div class="explanation-line">${escapeHtml(currentLine)}</div>
+                        <div class="explanation-text"><i class="fas fa-comment"></i> ${escapeHtml(currentExplanation)}</div>
+                    </div>
+                `;
+            }
+            
+            if (!explanationHtml) {
+                explanationHtml = `<div class="explanation-item">${escapeHtml(lastAnalysisResult)}</div>`;
+            }
+            
+            dualExplanationColumn.innerHTML = explanationHtml;
+            
+            // Inicializar canvas después de mostrar el modal
+            setTimeout(() => {
+                initCanvas();
+            }, 100);
+            
+            currentTool = null;
+            updateToolUI(null);
+            zoomLens.classList.remove('active');
+            
+            dualViewModal.classList.add('active');
+        }
+
+        function closeDualView() {
+            dualViewModal.classList.remove('active');
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && dualViewModal.classList.contains('active')) {
+                closeDualView();
+            }
+        });
+
+        // ==================== LIMPIAR PANEL DERECHO ====================
+        function clearRightPanel() {
+            codeInput.value = '';
+            
+            analysisContent.innerHTML = `
+                <div style="text-align: center; opacity: 0.7; padding: 15px;">
+                    <i class="fas fa-arrow-up" style="font-size: 24px; margin-bottom: 8px; color: #00ff00;"></i>
+                    <p>Ingresa código y presiona ANALIZAR</p>
+                    <p style="font-size: 11px; margin-top: 8px;">🔍 El sistema detectará automáticamente el lenguaje si seleccionas "DETECTAR AUTOMÁTICAMENTE"</p>
+                </div>
+            `;
+            
+            lastAnalyzedCode = '';
+            lastAnalyzedLanguage = 'python';
+            lastAnalysisResult = '';
+            
+            mostrarNotificacion('✅ Panel derecho limpiado');
+        }
+
+        // ==================== PROCESAR BLOQUES DE CÓDIGO ====================
+        function processCodeBlocks(response) {
+            const parts = response.split('```');
+            let result = '';
+            
+            for (let i = 0; i < parts.length; i++) {
+                if (i % 2 === 0) {
+                    if (parts[i].trim()) {
+                        result += `<div class="chat-response">${parts[i].replace(/\n/g, '<br>')}</div>`;
+                    }
+                } else {
+                    const lines = parts[i].split('\n');
+                    let language = 'text';
+                    let code = parts[i];
+                    
+                    if (lines.length > 0 && lines[0].trim() && !lines[0].includes(' ')) {
+                        language = lines[0].trim();
+                        code = lines.slice(1).join('\n');
+                    }
+                    
+                    const blockId = 'code_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                    const escapedCode = escapeHtml(code);
+                    
+                    result += `
+                        <div class="code-block" id="${blockId}">
+                            <div class="code-header">
+                                <span class="code-language">${language.toUpperCase()}</span>
+                                <div>
+                                    <button class="analyze-btn" onclick="copiarCodigo('${blockId}')" style="font-size:10px; padding:4px 8px;">
+                                        <i class="fas fa-copy" style="color:#00ff00;"></i> COPIAR
+                                    </button>
+                                </div>
+                            </div>
+                            <pre class="code-content">${escapedCode}</pre>
+                        </div>
+                    `;
+                }
+            }
+            
+            return result;
+        }
+
+        window.copiarCodigo = function(blockId) {
+            const block = document.getElementById(blockId);
+            const codeContent = block.querySelector('.code-content');
+            const code = codeContent.textContent || codeContent.innerText;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                mostrarNotificacion('✅ Código copiado');
+            });
+        };
+
+        function mostrarNotificacion(mensaje) {
+            const notif = document.createElement('div');
+            notif.style.position = 'fixed';
+            notif.style.bottom = '15px';
+            notif.style.right = '15px';
+            notif.style.backgroundColor = '#001100';
+            notif.style.color = '#00ff00';
+            notif.style.border = '2px solid #00ff00';
+            notif.style.padding = '8px 15px';
+            notif.style.borderRadius = '5px';
+            notif.style.zIndex = '9999';
+            notif.style.fontFamily = 'Courier New, monospace';
+            notif.style.fontSize = '12px';
+            notif.style.boxShadow = '0 0 15px #00ff00';
+            notif.innerHTML = mensaje;
+            
+            document.body.appendChild(notif);
+            
+            setTimeout(() => {
+                notif.remove();
+            }, 2000);
+        }
+
+        // ==================== FUNCIONES DE UI ====================
+        function addMessageToUI(type, content, save = true) {
+            const div = document.createElement('div');
+            div.className = `message ${type === 'user' ? 'user-message' : 'ai-message'}`;
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = content;
+            
+            const time = document.createElement('div');
+            time.className = 'message-time';
+            time.textContent = getTime();
+            
+            div.appendChild(contentDiv);
+            div.appendChild(time);
+            chatMessages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function showTyping() {
+            const div = document.createElement('div');
+            div.className = 'message ai-message';
+            div.id = 'typing';
+            
+            const content = document.createElement('div');
+            content.className = 'typing-indicator';
+            content.innerHTML = '<i class="fas fa-robot"></i> TOM está escribiendo<span></span><span></span><span></span>';
+            
+            div.appendChild(content);
+            chatMessages.appendChild(div);
+            scrollToBottom();
+        }
+
+        function hideTyping() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function getTime() {
+            const d = new Date();
+            return d.getHours().toString().padStart(2,'0') + ':' + 
+                   d.getMinutes().toString().padStart(2,'0');
+        }
+
+        function scrollToBottom() {
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            return String(text).replace(/&/g, '&amp;')
+                              .replace(/</g, '&lt;')
+                              .replace(/>/g, '&gt;')
+                              .replace(/"/g, '&quot;')
+                              .replace(/'/g, '&#039;');
+        }
+
+        // ==================== LIMPIAR HISTORIAL ====================
+        function confirmClearHistory() {
+            if (confirm('¿Borrar todo el historial del chat?')) {
+                chatHistory = [
+                    {
+                        type: 'ai',
+                        content: '<p><strong>🤖. ¿En qué puedo ayudarte?</strong></p>',
+                        time: getTime()
+                    }
+                ];
+                loadChatHistory();
+                uploadedFiles = [];
+                updateFileInfo();
+            }
+        }
+
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>
